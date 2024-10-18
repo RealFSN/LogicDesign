@@ -17,6 +17,12 @@ public class WireEdge : MonoBehaviour
         ToNode.OnNodeDelete += NodeDeleted;
     }
 
+    private void OnDisable()
+    {
+        FromNode.OnNodeDelete -= NodeDeleted;
+        ToNode.OnNodeDelete -= NodeDeleted;
+    }
+
     private void Update()
     {
         if (FromNode != null && ToNode != null)
@@ -31,8 +37,6 @@ public class WireEdge : MonoBehaviour
 
     public void NodeDeleted()
     {
-        FromNode.OnNodeDelete -= NodeDeleted;
-        ToNode.OnNodeDelete -= NodeDeleted;
         Destroy(gameObject);
     }
 }

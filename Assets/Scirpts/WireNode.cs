@@ -39,7 +39,7 @@ public class WireNode : MonoBehaviour
         CascadingDelete(deleteNode);
     }
 
-    private void CascadingDelete(WireNode node)
+    private static void CascadingDelete(WireNode node)
     {
         while (node.ChildNodes.Count > 0)
         {
@@ -49,14 +49,14 @@ public class WireNode : MonoBehaviour
         if (node.NodeType == WireNodeType.Normal)
         {
             node.ParentNode.ChildNodes.Remove(node);
-            OnNodeDelete?.Invoke();
+            node.OnNodeDelete?.Invoke();
             Destroy(node.gameObject);
         }
         else if (node.NodeType == WireNodeType.Input)
         {
-            ParentNode.ChildNodes.Remove(node);
-            OnNodeDelete?.Invoke();
-            ParentNode = null;
+            node.ParentNode.ChildNodes.Remove(node);
+            node.OnNodeDelete?.Invoke();
+            node.ParentNode = null;
         }
     }
 }

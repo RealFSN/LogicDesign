@@ -24,8 +24,10 @@ public class ConnectionCreator : MonoBehaviour
         _controls.Enable();
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
+        _controls.Inputs.RightClick.performed -= ConnectionCreationStarted;
+        _controls.Inputs.RightClick.canceled -= ConnectionCreationEnd;
         _controls.Disable();
     }
 
