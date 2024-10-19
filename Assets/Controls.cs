@@ -28,7 +28,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             ""id"": ""76194ae4-0256-4ba1-8305-af15cd265ed7"",
             ""actions"": [
                 {
-                    ""name"": ""RightClick"",
+                    ""name"": ""Connect"",
                     ""type"": ""Button"",
                     ""id"": ""a9e2a274-a054-477a-bce4-c5c6881007dd"",
                     ""expectedControlType"": ""Button"",
@@ -37,12 +37,30 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""LeftClick"",
+                    ""name"": ""Select"",
+                    ""type"": ""Button"",
+                    ""id"": ""6eb4dd03-58ac-47d6-a425-0a31b3db76b6"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": ""Tap"",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""MultipleSelect"",
+                    ""type"": ""Button"",
+                    ""id"": ""ce468f11-6f11-4956-9dc7-46f9db549eb4"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Move"",
                     ""type"": ""Button"",
                     ""id"": ""e19ea9fd-563b-459e-8b12-bd439a7f35e4"",
                     ""expectedControlType"": ""Button"",
                     ""processors"": """",
-                    ""interactions"": """",
+                    ""interactions"": ""Hold"",
                     ""initialStateCheck"": false
                 },
                 {
@@ -81,7 +99,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Keyboard & Mouse"",
-                    ""action"": ""RightClick"",
+                    ""action"": ""Connect"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -92,7 +110,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Keyboard & Mouse"",
-                    ""action"": ""LeftClick"",
+                    ""action"": ""Move"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -194,6 +212,50 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""action"": ""MousePosition"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""790aa6be-24e3-4179-a522-714eec6514ef"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard & Mouse"",
+                    ""action"": ""Select"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""Button With One Modifier"",
+                    ""id"": ""18d6ec75-f2f8-4680-9d77-ea34d6e9e6c7"",
+                    ""path"": ""ButtonWithOneModifier"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MultipleSelect"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""Modifier"",
+                    ""id"": ""092239ef-2296-4ea7-9e42-fd67cab0b387"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard & Mouse"",
+                    ""action"": ""MultipleSelect"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Button"",
+                    ""id"": ""2835fab0-381e-4cee-83ac-de06e7b93db1"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard & Mouse"",
+                    ""action"": ""MultipleSelect"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
                 }
             ]
         }
@@ -219,8 +281,10 @@ public partial class @Controls: IInputActionCollection2, IDisposable
 }");
         // Inputs
         m_Inputs = asset.FindActionMap("Inputs", throwIfNotFound: true);
-        m_Inputs_RightClick = m_Inputs.FindAction("RightClick", throwIfNotFound: true);
-        m_Inputs_LeftClick = m_Inputs.FindAction("LeftClick", throwIfNotFound: true);
+        m_Inputs_Connect = m_Inputs.FindAction("Connect", throwIfNotFound: true);
+        m_Inputs_Select = m_Inputs.FindAction("Select", throwIfNotFound: true);
+        m_Inputs_MultipleSelect = m_Inputs.FindAction("MultipleSelect", throwIfNotFound: true);
+        m_Inputs_Move = m_Inputs.FindAction("Move", throwIfNotFound: true);
         m_Inputs_CameraMovement = m_Inputs.FindAction("CameraMovement", throwIfNotFound: true);
         m_Inputs_Zoom = m_Inputs.FindAction("Zoom", throwIfNotFound: true);
         m_Inputs_MousePosition = m_Inputs.FindAction("MousePosition", throwIfNotFound: true);
@@ -285,8 +349,10 @@ public partial class @Controls: IInputActionCollection2, IDisposable
     // Inputs
     private readonly InputActionMap m_Inputs;
     private List<IInputsActions> m_InputsActionsCallbackInterfaces = new List<IInputsActions>();
-    private readonly InputAction m_Inputs_RightClick;
-    private readonly InputAction m_Inputs_LeftClick;
+    private readonly InputAction m_Inputs_Connect;
+    private readonly InputAction m_Inputs_Select;
+    private readonly InputAction m_Inputs_MultipleSelect;
+    private readonly InputAction m_Inputs_Move;
     private readonly InputAction m_Inputs_CameraMovement;
     private readonly InputAction m_Inputs_Zoom;
     private readonly InputAction m_Inputs_MousePosition;
@@ -294,8 +360,10 @@ public partial class @Controls: IInputActionCollection2, IDisposable
     {
         private @Controls m_Wrapper;
         public InputsActions(@Controls wrapper) { m_Wrapper = wrapper; }
-        public InputAction @RightClick => m_Wrapper.m_Inputs_RightClick;
-        public InputAction @LeftClick => m_Wrapper.m_Inputs_LeftClick;
+        public InputAction @Connect => m_Wrapper.m_Inputs_Connect;
+        public InputAction @Select => m_Wrapper.m_Inputs_Select;
+        public InputAction @MultipleSelect => m_Wrapper.m_Inputs_MultipleSelect;
+        public InputAction @Move => m_Wrapper.m_Inputs_Move;
         public InputAction @CameraMovement => m_Wrapper.m_Inputs_CameraMovement;
         public InputAction @Zoom => m_Wrapper.m_Inputs_Zoom;
         public InputAction @MousePosition => m_Wrapper.m_Inputs_MousePosition;
@@ -308,12 +376,18 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         {
             if (instance == null || m_Wrapper.m_InputsActionsCallbackInterfaces.Contains(instance)) return;
             m_Wrapper.m_InputsActionsCallbackInterfaces.Add(instance);
-            @RightClick.started += instance.OnRightClick;
-            @RightClick.performed += instance.OnRightClick;
-            @RightClick.canceled += instance.OnRightClick;
-            @LeftClick.started += instance.OnLeftClick;
-            @LeftClick.performed += instance.OnLeftClick;
-            @LeftClick.canceled += instance.OnLeftClick;
+            @Connect.started += instance.OnConnect;
+            @Connect.performed += instance.OnConnect;
+            @Connect.canceled += instance.OnConnect;
+            @Select.started += instance.OnSelect;
+            @Select.performed += instance.OnSelect;
+            @Select.canceled += instance.OnSelect;
+            @MultipleSelect.started += instance.OnMultipleSelect;
+            @MultipleSelect.performed += instance.OnMultipleSelect;
+            @MultipleSelect.canceled += instance.OnMultipleSelect;
+            @Move.started += instance.OnMove;
+            @Move.performed += instance.OnMove;
+            @Move.canceled += instance.OnMove;
             @CameraMovement.started += instance.OnCameraMovement;
             @CameraMovement.performed += instance.OnCameraMovement;
             @CameraMovement.canceled += instance.OnCameraMovement;
@@ -327,12 +401,18 @@ public partial class @Controls: IInputActionCollection2, IDisposable
 
         private void UnregisterCallbacks(IInputsActions instance)
         {
-            @RightClick.started -= instance.OnRightClick;
-            @RightClick.performed -= instance.OnRightClick;
-            @RightClick.canceled -= instance.OnRightClick;
-            @LeftClick.started -= instance.OnLeftClick;
-            @LeftClick.performed -= instance.OnLeftClick;
-            @LeftClick.canceled -= instance.OnLeftClick;
+            @Connect.started -= instance.OnConnect;
+            @Connect.performed -= instance.OnConnect;
+            @Connect.canceled -= instance.OnConnect;
+            @Select.started -= instance.OnSelect;
+            @Select.performed -= instance.OnSelect;
+            @Select.canceled -= instance.OnSelect;
+            @MultipleSelect.started -= instance.OnMultipleSelect;
+            @MultipleSelect.performed -= instance.OnMultipleSelect;
+            @MultipleSelect.canceled -= instance.OnMultipleSelect;
+            @Move.started -= instance.OnMove;
+            @Move.performed -= instance.OnMove;
+            @Move.canceled -= instance.OnMove;
             @CameraMovement.started -= instance.OnCameraMovement;
             @CameraMovement.performed -= instance.OnCameraMovement;
             @CameraMovement.canceled -= instance.OnCameraMovement;
@@ -370,8 +450,10 @@ public partial class @Controls: IInputActionCollection2, IDisposable
     }
     public interface IInputsActions
     {
-        void OnRightClick(InputAction.CallbackContext context);
-        void OnLeftClick(InputAction.CallbackContext context);
+        void OnConnect(InputAction.CallbackContext context);
+        void OnSelect(InputAction.CallbackContext context);
+        void OnMultipleSelect(InputAction.CallbackContext context);
+        void OnMove(InputAction.CallbackContext context);
         void OnCameraMovement(InputAction.CallbackContext context);
         void OnZoom(InputAction.CallbackContext context);
         void OnMousePosition(InputAction.CallbackContext context);

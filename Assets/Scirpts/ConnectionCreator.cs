@@ -5,6 +5,7 @@ using UnityEditor.PackageManager.Requests;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class ConnectionCreator : MonoBehaviour
 {
@@ -13,7 +14,8 @@ public class ConnectionCreator : MonoBehaviour
     public LayerMask MouseDetectionLayerMask;
 
     private Controls _controls;
-    private Vector2 mousePosition;
+    private Vector2 _mousePosition;
+    private MouseInteractions _mouseInteraction;
 
     private WireNode _fromNode;
     private WireNode _toNode;
@@ -21,30 +23,31 @@ public class ConnectionCreator : MonoBehaviour
     private void Awake()
     {
         _controls = new Controls();
+        _mouseInteraction = new MouseInteractions(Camera.main, MouseDetectionLayerMask);
         _controls.Enable();
     }
 
     private void OnDisable()
     {
-        _controls.Inputs.RightClick.performed -= ConnectionCreationStarted;
-        _controls.Inputs.RightClick.canceled -= ConnectionCreationEnd;
+        _controls.Inputs.Connect.performed -= ConnectionCreationStarted;
+        _controls.Inputs.Connect.canceled -= ConnectionCreationEnd;
         _controls.Disable();
     }
 
     private void Start()
     {
-        _controls.Inputs.RightClick.performed += ConnectionCreationStarted;
-        _controls.Inputs.RightClick.canceled += ConnectionCreationEnd;
+        _controls.Inputs.Connect.performed += ConnectionCreationStarted;
+        _controls.Inputs.Connect.canceled += ConnectionCreationEnd;
     }
 
     private void Update()
     {
-        mousePosition = _controls.Inputs.MousePosition.ReadValue<Vector2>();
+        _mousePosition = _controls.Inputs.MousePosition.ReadValue<Vector2>();
     }
 
     private void ConnectionCreationEnd(InputAction.CallbackContext context)
     {
-        var hitInfo = GetMouseCollision();
+        var hitInfo = _mouseInteraction.GetFirstMouseCollision();
 
         if (hitInfo)
         {
@@ -67,7 +70,7 @@ public class ConnectionCreator : MonoBehaviour
 
     private void ConnectionCreationStarted(InputAction.CallbackContext context)
     {
-        var hitInfo = GetMouseCollision();
+        var hitInfo = _mouseInteraction.GetFirstMouseCollision();
 
         if (hitInfo)
         {
@@ -86,27 +89,13 @@ public class ConnectionCreator : MonoBehaviour
             }
             else if (obj.TryGetComponent(out WireEdge edge))
             {
-                Vector3 position = Camera.main.ScreenToWorldPoint(mousePosition);
+                Vector3 position = Camera.main.ScreenToWorldPoint(_mousePosition);
                 position.z = 0;
-                WireNode createdNode = Instantiate(WireNodePrefab, position, Quaternion.identity);
 
                 WireNode fromNode = edge.FromNode;
                 WireNode toNode = edge.ToNode;
 
-                fromNode.ChildNodes.Remove(toNode);
-                toNode.ParentNode = null;
-
-                createdNode.ChildNodes.Add(toNode);
-                createdNode.ParentNode = fromNode;
-
-                fromNode.ChildNodes.Add(createdNode);
-                toNode.ParentNode = createdNode;
-
-                var fromEdge = Instantiate(WireEdgePrefab);
-                fromEdge.Init(fromNode, createdNode);
-                var toEdge = Instantiate(WireEdgePrefab);
-                toEdge.Init(createdNode, toNode);
-
+                SplitWireEdge(fromNode, toNode, position);
                 Destroy(edge.gameObject);
             }
         }
@@ -114,10 +103,13 @@ public class ConnectionCreator : MonoBehaviour
 
     private void CreateConnection()
     {
-        if (_toNode is not null &&
+        bool canCreateConnection =
+            _toNode is not null &&
             _fromNode is not null &&
             !_fromNode.Equals(_toNode) &&
-            !_fromNode.ChildNodes.Contains(_toNode))
+            !_fromNode.ChildNodes.Contains(_toNode);
+
+        if (canCreateConnection)
         {
             if (_toNode.ParentNode is not null)
             {
@@ -136,14 +128,27 @@ public class ConnectionCreator : MonoBehaviour
         }
     }
 
+    private void SplitWireEdge(WireNode fromNode, WireNode toNode, Vector2 position)
+    {
+        WireNode createdNode = Instantiate(WireNodePrefab, position, Quaternion.identity);
+
+        fromNode.ChildNodes.Remove(toNode);
+        toNode.ParentNode = null;
+
+        createdNode.ChildNodes.Add(toNode);
+        createdNode.ParentNode = fromNode;
+
+        fromNode.ChildNodes.Add(createdNode);
+        toNode.ParentNode = createdNode;
+
+        var fromEdge = Instantiate(WireEdgePrefab);
+        fromEdge.Init(fromNode, createdNode);
+        var toEdge = Instantiate(WireEdgePrefab);
+        toEdge.Init(createdNode, toNode);
+    }
+
     private void ResetDefault()
     {
         _fromNode = _toNode = null;
-    }
-
-    private RaycastHit2D GetMouseCollision()
-    {
-        var worldMousePosition = Camera.main.ScreenToWorldPoint(mousePosition);
-        return Physics2D.Raycast(worldMousePosition, Vector3.forward, Mathf.Infinity, MouseDetectionLayerMask);
     }
 }
