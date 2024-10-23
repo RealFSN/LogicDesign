@@ -85,14 +85,13 @@ public class ConnectionCreator : MonoBehaviour
         }
         else if (hitInfo && hitInfo.collider.TryGetComponent(out WireEdge edge))
         {
-            Vector3 worldSpaceMousePosition = Camera.main.ScreenToWorldPoint(_mousePosition);
-            worldSpaceMousePosition.z = 0;
+            Vector2 worldSpaceMousePosition = (Vector2)Camera.main.ScreenToWorldPoint(_mousePosition);
 
             WireNode fromNode = edge.FromNode;
             WireNode toNode = edge.ToNode;
 
             // projecting the mouse world position onto the vector (fromNode -> toNode)
-            Vector2 vecA = worldSpaceMousePosition - fromNode.transform.position;
+            Vector2 vecA = worldSpaceMousePosition - (Vector2)fromNode.transform.position;
             Vector2 vecB = toNode.transform.position - fromNode.transform.position;
             Vector2 position = (Vector2)fromNode.transform.position + vecB * Vector2.Dot(vecB, vecA) / vecB.sqrMagnitude;
 
