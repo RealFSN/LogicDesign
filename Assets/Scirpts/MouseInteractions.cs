@@ -20,4 +20,13 @@ public class MouseInteractions
         Vector2 worldSpaceMousePosition = _camera.ScreenToWorldPoint(screenSpaceMousePosition);
         return Physics2D.Raycast(worldSpaceMousePosition, Vector3.forward, Mathf.Infinity, _collisionMask);
     }
+
+    public Vector3 GetMouseWorldPosition3D()
+    {
+        return _camera.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+    }
+    public Vector2 GetMouseWorldPosition2D()
+    {
+        return (Vector2)_camera.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+    }
 }

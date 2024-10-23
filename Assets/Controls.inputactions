@@ -9,7 +9,7 @@
                     "name": "Connect",
                     "type": "Button",
                     "id": "a9e2a274-a054-477a-bce4-c5c6881007dd",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -18,7 +18,7 @@
                     "name": "Select",
                     "type": "Button",
                     "id": "6eb4dd03-58ac-47d6-a425-0a31b3db76b6",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "Tap",
                     "initialStateCheck": false
@@ -27,7 +27,7 @@
                     "name": "MultipleSelect",
                     "type": "Button",
                     "id": "ce468f11-6f11-4956-9dc7-46f9db549eb4",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -36,9 +36,9 @@
                     "name": "Move",
                     "type": "Button",
                     "id": "e19ea9fd-563b-459e-8b12-bd439a7f35e4",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
-                    "interactions": "Hold",
+                    "interactions": "KeepHolding",
                     "initialStateCheck": false
                 },
                 {
@@ -148,37 +148,15 @@
                     "isPartOfComposite": true
                 },
                 {
-                    "name": "ScrollWheel",
-                    "id": "e26db49b-31c1-4a84-b8e1-960c5cf350df",
-                    "path": "1DAxis",
+                    "name": "",
+                    "id": "66b765e4-92fb-4c80-b835-96ca6e1fd93b",
+                    "path": "<Mouse>/scroll/y",
                     "interactions": "",
-                    "processors": "",
+                    "processors": "Invert",
                     "groups": "",
                     "action": "Zoom",
-                    "isComposite": true,
+                    "isComposite": false,
                     "isPartOfComposite": false
-                },
-                {
-                    "name": "negative",
-                    "id": "9c8d6dfb-2817-4f2a-be80-ad7a71c1256a",
-                    "path": "<Mouse>/scroll/up",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard & Mouse",
-                    "action": "Zoom",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "positive",
-                    "id": "9f78867a-7316-4245-b4d6-80fa03721b40",
-                    "path": "<Mouse>/scroll/down",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard & Mouse",
-                    "action": "Zoom",
-                    "isComposite": false,
-                    "isPartOfComposite": true
                 },
                 {
                     "name": "",

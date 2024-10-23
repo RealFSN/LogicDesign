@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEditor.Experimental.GraphView;
 using UnityEditor.PackageManager.Requests;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -49,10 +50,8 @@ public class ConnectionCreator : MonoBehaviour
     {
         var hitInfo = _mouseInteraction.GetFirstMouseCollision();
 
-        if (hitInfo)
+        if (hitInfo && hitInfo.collider.TryGetComponent(out WireNode node))
         {
-            var node = hitInfo.collider.GetComponent<WireNode>();
-
             if (node is not null && node.NodeType == WireNodeType.Input && !node.Equals(_toNode))
             {
                 _toNode = node;
@@ -71,33 +70,34 @@ public class ConnectionCreator : MonoBehaviour
     private void ConnectionCreationStarted(InputAction.CallbackContext context)
     {
         var hitInfo = _mouseInteraction.GetFirstMouseCollision();
+        var obj = hitInfo.collider.gameObject;
 
-        if (hitInfo)
+        if (hitInfo && hitInfo.collider.TryGetComponent(out WireNode node))
         {
-            var obj = hitInfo.collider.gameObject;
-
-            if (obj.TryGetComponent(out WireNode node))
+            if (node != null && node.NodeType == WireNodeType.Input)
             {
-                if (node != null && node.NodeType == WireNodeType.Input)
-                {
-                    _toNode = node;
-                }
-                else if (node != null)
-                {
-                    _fromNode = node;
-                }
+                _toNode = node;
             }
-            else if (obj.TryGetComponent(out WireEdge edge))
+            else if (node != null)
             {
-                Vector3 position = Camera.main.ScreenToWorldPoint(_mousePosition);
-                position.z = 0;
-
-                WireNode fromNode = edge.FromNode;
-                WireNode toNode = edge.ToNode;
-
-                SplitWireEdge(fromNode, toNode, position);
-                Destroy(edge.gameObject);
+                _fromNode = node;
             }
+        }
+        else if (hitInfo && hitInfo.collider.TryGetComponent(out WireEdge edge))
+        {
+            Vector3 worldSpaceMousePosition = Camera.main.ScreenToWorldPoint(_mousePosition);
+            worldSpaceMousePosition.z = 0;
+
+            WireNode fromNode = edge.FromNode;
+            WireNode toNode = edge.ToNode;
+
+            // projecting the mouse world position onto the vector (fromNode -> toNode)
+            Vector2 vecA = worldSpaceMousePosition - fromNode.transform.position;
+            Vector2 vecB = toNode.transform.position - fromNode.transform.position;
+            Vector2 position = (Vector2)fromNode.transform.position + vecB * Vector2.Dot(vecB, vecA) / vecB.sqrMagnitude;
+
+            SplitWireEdge(fromNode, toNode, position);
+            Destroy(edge.gameObject);
         }
     }
 

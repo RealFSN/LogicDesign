@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,25 +12,38 @@ public class SelectionManager : MonoBehaviour
     private Controls _controls;
     private MouseInteractions _mouseInteractions;
 
+    private ISelectable _movedSelectedItem;
+
     private void Awake()
     {
-        _controls = GetComponent<Controls>();
+        _controls = new Controls();
         _mouseInteractions = new MouseInteractions(Camera.main, Physics2D.AllLayers);
+        SelectedItems = new();
     }
 
     private void OnEnable()
     {
         _controls.Enable();
-        _controls.Inputs.Select.performed += SingleSelectionPerformed;
-        _controls.Inputs.MultipleSelect.performed += MultipleSelectionPerformed;
+        _controls.Inputs.Select.performed += SingleSelectionEvent;
+        _controls.Inputs.MultipleSelect.performed += MultipleSelectionEvent;
     }
 
-    private void SingleSelectionPerformed(InputAction.CallbackContext context)
+    private void OnDisable()
+    {
+        _controls.Inputs.Select.performed -= SingleSelectionEvent;
+        _controls.Inputs.MultipleSelect.performed -= MultipleSelectionEvent;
+        _controls.Disable();
+    }
+
+    private void SingleSelectionEvent(InputAction.CallbackContext context)
     {
         RaycastHit2D hitInfo = _mouseInteractions.GetFirstMouseCollision();
 
+        Debug.Log("Single Select");
+
         if (hitInfo && hitInfo.collider.gameObject.TryGetComponent(out ISelectable selectedItem))
         {
+            Debug.Log("Message Recieve");
             DeselectAllItems();
             SelectItem(selectedItem);
         }
@@ -38,9 +53,11 @@ public class SelectionManager : MonoBehaviour
         }
     }
 
-    private void MultipleSelectionPerformed(InputAction.CallbackContext context)
+    private void MultipleSelectionEvent(InputAction.CallbackContext context)
     {
         RaycastHit2D hitInfo = _mouseInteractions.GetFirstMouseCollision();
+
+        Debug.Log("Multi Select");
 
         if (hitInfo && hitInfo.collider.gameObject.TryGetComponent(out ISelectable selectedItem))
         {
@@ -67,9 +84,12 @@ public class SelectionManager : MonoBehaviour
         SelectedItems.Remove(item);
     }
 
-    private void SelectItem(ISelectable item)
+    public void SelectItem(ISelectable item)
     {
-        item.Select();
-        SelectedItems.Add(item);
+        if (item.CanSelect())
+        {
+            item.Select();
+            SelectedItems.Add(item);
+        }
     }
 }
