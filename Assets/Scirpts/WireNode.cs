@@ -1,32 +1,52 @@
+using NUnit.Framework.Interfaces;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class WireNode : MonoBehaviour, ISelectable
+public class WireNode : MonoBehaviour, ISelectable, IDeletable
 {
-    public WireNodeType NodeType;
-    public List<WireNode> ChildNodes;
-    public UnityEvent<byte> OnPowerChange;
-    public event Action OnNodeDelete;
-    public byte CurrentPower;
-    public WireNode ParentNode;
-    public GameObject HighlightObject;
+    public WireNodeType NodeType
+    {
+        get
+        {
+            return _nodeType;
+        }
+    }
 
+    public UnityEvent<int> OnPowerChange;
+    public event Action OnNodeDelete;
+    public int CurrentPower;
+
+    [SerializeField] private GameObject HighlightObject;
+    [SerializeField] private WireNodeType _nodeType;
+
+    private WireNode _parentNode;
+    private List<WireNode> _childNodes;
     private bool _isSelected;
+
+    private void Awake()
+    {
+        _childNodes = new List<WireNode>();
+    }
 
     private void Start()
     {
         if (HighlightObject != null)
+        {
             HighlightObject.SetActive(false);
+        }
     }
 
-    public void ReceivePowerChange(byte power)
+    public void ReceivePowerChange(int power)
     {
         CurrentPower = power;
 
-        foreach (var node in ChildNodes)
+        foreach (var node in _childNodes)
         {
             node.ReceivePowerChange(power);
         }
@@ -36,37 +56,90 @@ public class WireNode : MonoBehaviour, ISelectable
 
     public void DeleteNode()
     {
-        WireNode tmpParent = ParentNode;
+        WireNode tmpParent = _parentNode;
         WireNode deleteNode = this;
 
-        while (tmpParent != null && tmpParent.ChildNodes.Count == 1)
+        while (tmpParent != null && tmpParent._childNodes.Count == 1)
         {
             deleteNode = tmpParent;
-            tmpParent = tmpParent.ParentNode;
+            tmpParent = tmpParent._parentNode;
         }
 
-        CascadingDelete(deleteNode);
+        deleteNode.CascadingDelete();
     }
 
-    private static void CascadingDelete(WireNode node)
+    private void CascadingDelete()
     {
-        while (node.ChildNodes.Count > 0)
+        while (_childNodes.Count > 0)
         {
-            CascadingDelete(node.ChildNodes[0]);
+            _childNodes[0].CascadingDelete();
         }
 
-        if (node.NodeType == WireNodeType.Normal)
+        if (NodeType == WireNodeType.Normal)
         {
-            node.ParentNode.ChildNodes.Remove(node);
-            node.OnNodeDelete?.Invoke();
-            Destroy(node.gameObject);
+            if (_parentNode is not null)
+                _parentNode._childNodes.Remove(this);
+            OnNodeDelete?.Invoke();
+            Destroy(gameObject);
         }
-        else if (node.NodeType == WireNodeType.Input)
+        else if (NodeType == WireNodeType.Input)
         {
-            node.ParentNode.ChildNodes.Remove(node);
-            node.OnNodeDelete?.Invoke();
-            node.ParentNode = null;
+            _parentNode._childNodes.Remove(this);
+            OnNodeDelete?.Invoke();
+            CurrentPower = 0;
+            OnPowerChange?.Invoke(0);
+            _parentNode = null;
         }
+    }
+
+    public bool CreateConnection(WireNode toNode)
+    {
+        bool canCreateConnection =
+            toNode is not null &&
+            !this.Equals(toNode) &&
+            !ContainsChild(toNode);
+
+        if (!canCreateConnection)
+            return false;
+
+        if (toNode.HasParent())
+        {
+            AddChild(toNode);
+            toNode.DeleteNode();
+            toNode.SetParent(this);
+        }
+        else
+        {
+            AddChild(toNode);
+            toNode.SetParent(this);
+        }
+
+        return true;
+    }
+
+    public void AddChild(WireNode node)
+    {
+        _childNodes.Add(node);
+    }
+
+    public void RemoveChild(WireNode childToRemove)
+    {
+        _childNodes.Remove(childToRemove);
+    }
+
+    public void SetParent(WireNode newParent)
+    {
+        _parentNode = newParent;
+    }
+
+    public bool HasParent()
+    {
+        return _parentNode != null;
+    }
+
+    public bool ContainsChild(WireNode child)
+    {
+        return _childNodes.Contains(child);
     }
 
     public bool CanSelect()
@@ -84,5 +157,10 @@ public class WireNode : MonoBehaviour, ISelectable
     {
         _isSelected = false;
         HighlightObject.SetActive(false);
+    }
+
+    public void Delete()
+    {
+        CascadingDelete();
     }
 }

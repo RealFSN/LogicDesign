@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -5,8 +6,15 @@ using UnityEngine;
 public class Switch : MonoBehaviour, ISelectable
 {
     [SerializeField] private GameObject _highlightedObject;
+    [SerializeField] private Toggle _toggle;
+    [SerializeField] private WireNode _outputNode;
 
     private bool _isSelected = false;
+
+    private void Awake()
+    {
+        _toggle.OnPowerChange += ToggleChangeEvent;
+    }
 
     private void Start()
     {
@@ -28,5 +36,10 @@ public class Switch : MonoBehaviour, ISelectable
     {
         _isSelected = true;
         _highlightedObject.SetActive(true);
+    }
+
+    private void ToggleChangeEvent(int power)
+    {
+        _outputNode.ReceivePowerChange(power);
     }
 }

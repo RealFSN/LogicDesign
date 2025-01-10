@@ -38,7 +38,7 @@
                     "id": "e19ea9fd-563b-459e-8b12-bd439a7f35e4",
                     "expectedControlType": "",
                     "processors": "",
-                    "interactions": "KeepHolding",
+                    "interactions": "KeepHolding(duration=0)",
                     "initialStateCheck": false
                 },
                 {
@@ -67,6 +67,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "Interact",
+                    "type": "Button",
+                    "id": "d10cd0a4-81a4-4746-9ab6-06f5c4e08b77",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "Press",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Delete",
+                    "type": "Button",
+                    "id": "b7ffad1d-2a80-40d0-99e0-2da44a0da0e2",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -212,6 +230,28 @@
                     "action": "MultipleSelect",
                     "isComposite": false,
                     "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "a12ea5a5-71e4-4564-bdd2-34fbb938c8ce",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d3dd93f0-e4da-4fdc-8344-d533f37a3b4c",
+                    "path": "<Keyboard>/delete",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Delete",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         }

@@ -60,7 +60,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""id"": ""e19ea9fd-563b-459e-8b12-bd439a7f35e4"",
                     ""expectedControlType"": """",
                     ""processors"": """",
-                    ""interactions"": ""KeepHolding"",
+                    ""interactions"": ""KeepHolding(duration=0)"",
                     ""initialStateCheck"": false
                 },
                 {
@@ -89,6 +89,24 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Interact"",
+                    ""type"": ""Button"",
+                    ""id"": ""d10cd0a4-81a4-4746-9ab6-06f5c4e08b77"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": ""Press"",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Delete"",
+                    ""type"": ""Button"",
+                    ""id"": ""b7ffad1d-2a80-40d0-99e0-2da44a0da0e2"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -234,6 +252,28 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""action"": ""MultipleSelect"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a12ea5a5-71e4-4564-bdd2-34fbb938c8ce"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Interact"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d3dd93f0-e4da-4fdc-8344-d533f37a3b4c"",
+                    ""path"": ""<Keyboard>/delete"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Delete"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -266,6 +306,8 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         m_Inputs_CameraMovement = m_Inputs.FindAction("CameraMovement", throwIfNotFound: true);
         m_Inputs_Zoom = m_Inputs.FindAction("Zoom", throwIfNotFound: true);
         m_Inputs_MousePosition = m_Inputs.FindAction("MousePosition", throwIfNotFound: true);
+        m_Inputs_Interact = m_Inputs.FindAction("Interact", throwIfNotFound: true);
+        m_Inputs_Delete = m_Inputs.FindAction("Delete", throwIfNotFound: true);
     }
 
     ~@Controls()
@@ -339,6 +381,8 @@ public partial class @Controls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Inputs_CameraMovement;
     private readonly InputAction m_Inputs_Zoom;
     private readonly InputAction m_Inputs_MousePosition;
+    private readonly InputAction m_Inputs_Interact;
+    private readonly InputAction m_Inputs_Delete;
     public struct InputsActions
     {
         private @Controls m_Wrapper;
@@ -350,6 +394,8 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         public InputAction @CameraMovement => m_Wrapper.m_Inputs_CameraMovement;
         public InputAction @Zoom => m_Wrapper.m_Inputs_Zoom;
         public InputAction @MousePosition => m_Wrapper.m_Inputs_MousePosition;
+        public InputAction @Interact => m_Wrapper.m_Inputs_Interact;
+        public InputAction @Delete => m_Wrapper.m_Inputs_Delete;
         public InputActionMap Get() { return m_Wrapper.m_Inputs; }
         public void Enable() { Get().Enable(); }
         public void Disable() { Get().Disable(); }
@@ -380,6 +426,12 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             @MousePosition.started += instance.OnMousePosition;
             @MousePosition.performed += instance.OnMousePosition;
             @MousePosition.canceled += instance.OnMousePosition;
+            @Interact.started += instance.OnInteract;
+            @Interact.performed += instance.OnInteract;
+            @Interact.canceled += instance.OnInteract;
+            @Delete.started += instance.OnDelete;
+            @Delete.performed += instance.OnDelete;
+            @Delete.canceled += instance.OnDelete;
         }
 
         private void UnregisterCallbacks(IInputsActions instance)
@@ -405,6 +457,12 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             @MousePosition.started -= instance.OnMousePosition;
             @MousePosition.performed -= instance.OnMousePosition;
             @MousePosition.canceled -= instance.OnMousePosition;
+            @Interact.started -= instance.OnInteract;
+            @Interact.performed -= instance.OnInteract;
+            @Interact.canceled -= instance.OnInteract;
+            @Delete.started -= instance.OnDelete;
+            @Delete.performed -= instance.OnDelete;
+            @Delete.canceled -= instance.OnDelete;
         }
 
         public void RemoveCallbacks(IInputsActions instance)
@@ -440,5 +498,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         void OnCameraMovement(InputAction.CallbackContext context);
         void OnZoom(InputAction.CallbackContext context);
         void OnMousePosition(InputAction.CallbackContext context);
+        void OnInteract(InputAction.CallbackContext context);
+        void OnDelete(InputAction.CallbackContext context);
     }
 }

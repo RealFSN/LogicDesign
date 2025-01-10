@@ -1,10 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class LightBulb : MonoBehaviour, ISelectable
 {
-    public List<WireNode> InputNodes;
+    public WireNode InputNode;
+    public Bulb bulb;
     [SerializeField] private GameObject _highlightObject;
 
     private bool _isSelected;
@@ -14,26 +16,10 @@ public class LightBulb : MonoBehaviour, ISelectable
         _highlightObject.SetActive(false);
     }
 
-    public byte[] ReadInputNodePowers()
-    {
-        byte[] inputs = new byte[InputNodes.Count];
-
-        for (int i = 0; i < InputNodes.Count; i++)
-        {
-            inputs[i] = InputNodes[i].CurrentPower;
-        }
-
-        return inputs;
-    }
-
-    public void ExecuteLogic(byte[] powers)
-    {
-
-    }
-
     public void ReceivePowerUpdate()
     {
-        byte[] powers = ReadInputNodePowers();
+        int input = InputNode.CurrentPower;
+        bulb.RecievePower(input);
     }
 
     public bool CanSelect()

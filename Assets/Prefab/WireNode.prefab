@@ -103,14 +103,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00eff9173b7cc584486a4f54aef79c16, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  NodeType: 0
-  ChildNodes: []
   OnPowerChange:
     m_PersistentCalls:
       m_Calls: []
   CurrentPower: 0
-  ParentNode: {fileID: 0}
   HighlightObject: {fileID: 1039125545209368226}
+  _nodeType: 0
 --- !u!58 &8999287827250606635
 CircleCollider2D:
   m_ObjectHideFlags: 0

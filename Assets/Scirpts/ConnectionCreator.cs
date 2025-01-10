@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEditor.Experimental.GraphView;
 using UnityEditor.PackageManager.Requests;
 using UnityEngine;
@@ -17,6 +18,7 @@ public class ConnectionCreator : MonoBehaviour
     private Controls _controls;
     private Vector2 _mousePosition;
     private MouseInteractions _mouseInteraction;
+    private PositionSnapper _positionSnapper;
 
     private WireNode _fromNode;
     private WireNode _toNode;
@@ -25,7 +27,7 @@ public class ConnectionCreator : MonoBehaviour
     {
         _controls = new Controls();
         _mouseInteraction = new MouseInteractions(Camera.main, MouseDetectionLayerMask);
-        _controls.Enable();
+        _positionSnapper = new PositionSnapper();
     }
 
     private void OnDisable()
@@ -35,8 +37,9 @@ public class ConnectionCreator : MonoBehaviour
         _controls.Disable();
     }
 
-    private void Start()
+    private void OnEnable()
     {
+        _controls.Enable();
         _controls.Inputs.Connect.performed += ConnectionCreationStarted;
         _controls.Inputs.Connect.canceled += ConnectionCreationEnd;
     }
@@ -52,7 +55,9 @@ public class ConnectionCreator : MonoBehaviour
 
         if (hitInfo && hitInfo.collider.TryGetComponent(out WireNode node))
         {
-            if (node is not null && node.NodeType == WireNodeType.Input && !node.Equals(_toNode))
+            if (node is not null &&
+                (node.NodeType == WireNodeType.Input || !node.HasParent()) &&
+                !node.Equals(_toNode))
             {
                 _toNode = node;
             }
@@ -61,7 +66,13 @@ public class ConnectionCreator : MonoBehaviour
                 _fromNode = node;
             }
 
-            CreateConnection();
+            if (_fromNode.CreateConnection(_toNode))
+            {
+                var edge = Instantiate(WireEdgePrefab);
+                edge.Init(_fromNode, _toNode);
+
+                _fromNode.ReceivePowerChange(_fromNode.CurrentPower);
+            }
         }
 
         ResetDefault();
@@ -70,7 +81,6 @@ public class ConnectionCreator : MonoBehaviour
     private void ConnectionCreationStarted(InputAction.CallbackContext context)
     {
         var hitInfo = _mouseInteraction.GetFirstMouseCollision();
-        var obj = hitInfo.collider.gameObject;
 
         if (hitInfo && hitInfo.collider.TryGetComponent(out WireNode node))
         {
@@ -100,50 +110,30 @@ public class ConnectionCreator : MonoBehaviour
         }
     }
 
-    private void CreateConnection()
-    {
-        bool canCreateConnection =
-            _toNode is not null &&
-            _fromNode is not null &&
-            !_fromNode.Equals(_toNode) &&
-            !_fromNode.ChildNodes.Contains(_toNode);
-
-        if (canCreateConnection)
-        {
-            if (_toNode.ParentNode is not null)
-            {
-                _fromNode.ChildNodes.Add(_toNode);
-                _toNode.DeleteNode();
-                _toNode.ParentNode = _fromNode;
-            }
-            else
-            {
-                _fromNode.ChildNodes.Add(_toNode);
-                _toNode.ParentNode = _fromNode;
-            }
-
-            var edge = Instantiate(WireEdgePrefab);
-            edge.Init(_fromNode, _toNode);
-        }
-    }
-
     private void SplitWireEdge(WireNode fromNode, WireNode toNode, Vector2 position)
     {
-        WireNode createdNode = Instantiate(WireNodePrefab, position, Quaternion.identity);
+        var snappedPos = _positionSnapper.CalculateClosestSnappingPoint(position);
+        WireNode createdNode = Instantiate(WireNodePrefab, snappedPos, Quaternion.identity);
 
-        fromNode.ChildNodes.Remove(toNode);
-        toNode.ParentNode = null;
+        fromNode.RemoveChild(toNode);
+        fromNode.AddChild(createdNode);
 
-        createdNode.ChildNodes.Add(toNode);
-        createdNode.ParentNode = fromNode;
+        createdNode.AddChild(toNode);
+        createdNode.SetParent(fromNode);
 
-        fromNode.ChildNodes.Add(createdNode);
-        toNode.ParentNode = createdNode;
+        toNode.SetParent(createdNode);
 
-        var fromEdge = Instantiate(WireEdgePrefab);
-        fromEdge.Init(fromNode, createdNode);
-        var toEdge = Instantiate(WireEdgePrefab);
-        toEdge.Init(createdNode, toNode);
+        CreateEdge(fromNode, createdNode);
+        CreateEdge(createdNode, toNode);
+
+        // update the power to maintain the power on the line.
+        fromNode.ReceivePowerChange(fromNode.CurrentPower);
+    }
+
+    private void CreateEdge(WireNode from, WireNode to)
+    {
+        var edge = Instantiate(WireEdgePrefab);
+        edge.Init(from, to);
     }
 
     private void ResetDefault()

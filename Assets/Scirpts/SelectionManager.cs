@@ -11,6 +11,8 @@ public class SelectionManager : MonoBehaviour
 
     private Controls _controls;
     private MouseInteractions _mouseInteractions;
+    private DeleteSelection _deleteSelection;
+    private MoveSelectionManager _moveSelectionManager;
 
     private ISelectable _movedSelectedItem;
 
@@ -19,31 +21,47 @@ public class SelectionManager : MonoBehaviour
         _controls = new Controls();
         _mouseInteractions = new MouseInteractions(Camera.main, Physics2D.AllLayers);
         SelectedItems = new();
+        _deleteSelection = new DeleteSelection(this);
+        _moveSelectionManager = new MoveSelectionManager(this, _mouseInteractions);
     }
 
     private void OnEnable()
     {
         _controls.Enable();
+
         _controls.Inputs.Select.performed += SingleSelectionEvent;
         _controls.Inputs.MultipleSelect.performed += MultipleSelectionEvent;
+        _controls.Inputs.Delete.performed += _deleteSelection.DeleteSelectionEvent;
+
+        _controls.Inputs.Move.started += _moveSelectionManager.MoveSelectionStartedEvent;
+        _controls.Inputs.Move.performed += _moveSelectionManager.MoveSelectionPerformedEvent;
+        _controls.Inputs.Move.canceled += _moveSelectionManager.MoveSelectionCanceledEvent;
     }
 
     private void OnDisable()
     {
+        _controls.Disable();
+
         _controls.Inputs.Select.performed -= SingleSelectionEvent;
         _controls.Inputs.MultipleSelect.performed -= MultipleSelectionEvent;
-        _controls.Disable();
+        _controls.Inputs.Delete.performed -= _deleteSelection.DeleteSelectionEvent;
+
+        _controls.Inputs.Move.started -= _moveSelectionManager.MoveSelectionStartedEvent;
+        _controls.Inputs.Move.performed -= _moveSelectionManager.MoveSelectionPerformedEvent;
+        _controls.Inputs.Move.canceled -= _moveSelectionManager.MoveSelectionCanceledEvent;
+    }
+
+    private void Update()
+    {
+        _moveSelectionManager.MoveSelection();
     }
 
     private void SingleSelectionEvent(InputAction.CallbackContext context)
     {
         RaycastHit2D hitInfo = _mouseInteractions.GetFirstMouseCollision();
 
-        Debug.Log("Single Select");
-
         if (hitInfo && hitInfo.collider.gameObject.TryGetComponent(out ISelectable selectedItem))
         {
-            Debug.Log("Message Recieve");
             DeselectAllItems();
             SelectItem(selectedItem);
         }
@@ -72,13 +90,13 @@ public class SelectionManager : MonoBehaviour
         }
     }
 
-    private void DeselectAllItems()
+    public void DeselectAllItems()
     {
         SelectedItems.ForEach(item => item.Deselect());
         SelectedItems.Clear();
     }
 
-    private void DeselectItem(ISelectable item)
+    public void DeselectItem(ISelectable item)
     {
         item.Deselect();
         SelectedItems.Remove(item);
@@ -90,6 +108,21 @@ public class SelectionManager : MonoBehaviour
         {
             item.Select();
             SelectedItems.Add(item);
+        }
+    }
+
+    private void OnDrawGizmos()
+    {
+        if (Application.isPlaying == false)
+            return;
+
+        Gizmos.color = Color.red;
+        var mousePos = _mouseInteractions.GetMouseWorldPosition2D();
+        var snapPoints = new PositionSnapper().GetSnappingPointsRelativeTo(mousePos);
+
+        foreach (var sp in snapPoints)
+        {
+            Gizmos.DrawWireSphere(sp, 0.1f);
         }
     }
 }

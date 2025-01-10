@@ -1,20 +1,34 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Events;
 
-public class WireEdge : MonoBehaviour
+public class WireEdge : MonoBehaviour, ISelectable, IDeletable
 {
     public float thickness = 0.2f;
-
+    public Color highlightedColor;
+    public Color poweredColor;
     public WireNode FromNode;
     public WireNode ToNode;
+
+    private bool _isSelected;
+    private SpriteRenderer _renderer;
+    private Color _originalColor;
 
     public void Init(WireNode fromNode, WireNode toNode)
     {
         FromNode = fromNode;
         ToNode = toNode;
         FromNode.OnNodeDelete += NodeDeleted;
+        FromNode.OnPowerChange.AddListener(PowerChangeEvent);
         ToNode.OnNodeDelete += NodeDeleted;
+    }
+
+    private void Awake()
+    {
+        _renderer = GetComponent<SpriteRenderer>();
+        _originalColor = _renderer.color;
     }
 
     private void OnDisable()
@@ -38,5 +52,33 @@ public class WireEdge : MonoBehaviour
     public void NodeDeleted()
     {
         Destroy(gameObject);
+    }
+
+    public bool CanSelect()
+    {
+        return _isSelected == false;
+    }
+
+    public void Select()
+    {
+        _renderer.color = highlightedColor;
+    }
+
+    public void Deselect()
+    {
+        _renderer.color = FromNode.CurrentPower == 0 ? _originalColor : poweredColor;
+    }
+
+    public void Delete()
+    {
+        FromNode.RemoveChild(ToNode);
+        ToNode.SetParent(null);
+        ToNode.ReceivePowerChange(0);
+        Destroy(gameObject);
+    }
+
+    private void PowerChangeEvent(int power)
+    {
+        _renderer.color = power == 0 ? _originalColor : poweredColor;
     }
 }
