@@ -7,8 +7,6 @@ using UnityEngine.Events;
 public class WireEdge : MonoBehaviour, ISelectable, IDeletable
 {
     public float thickness = 0.2f;
-    public Color highlightedColor;
-    public Color poweredColor;
     public WireNode FromNode;
     public WireNode ToNode;
 
@@ -61,12 +59,12 @@ public class WireEdge : MonoBehaviour, ISelectable, IDeletable
 
     public void Select()
     {
-        _renderer.color = highlightedColor;
+        _renderer.color = DigitalLogicColorScheme.HighlightColor;
     }
 
     public void Deselect()
     {
-        _renderer.color = FromNode.CurrentPower == 0 ? _originalColor : poweredColor;
+        _renderer.color = FromNode.CurrentPower == 0 ? _originalColor : DigitalLogicColorScheme.PoweredColor;
     }
 
     public void Delete()
@@ -79,6 +77,6 @@ public class WireEdge : MonoBehaviour, ISelectable, IDeletable
 
     private void PowerChangeEvent(int power)
     {
-        _renderer.color = power == 0 ? _originalColor : poweredColor;
+        _renderer.color = power == 0 ? _originalColor : DigitalLogicColorScheme.PoweredColor;
     }
 }
