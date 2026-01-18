@@ -10,46 +10,79 @@ public class WireEdge : MonoBehaviour, ISelectable, IDeletable
     public WireNode FromNode;
     public WireNode ToNode;
 
+    private WireEdgeLifeManager _edgeLifeManager;
     private bool _isSelected;
     private SpriteRenderer _renderer;
     private Color _originalColor;
+
+    private void Awake()
+    {
+        _edgeLifeManager = FindAnyObjectByType<WireEdgeLifeManager>();
+        _renderer = GetComponent<SpriteRenderer>();
+        _originalColor = DigitalLogicColorScheme.UnpoweredColor;
+        _renderer.color = _originalColor;
+    }
 
     public void Init(WireNode fromNode, WireNode toNode)
     {
         FromNode = fromNode;
         ToNode = toNode;
         FromNode.OnNodeDelete += NodeDeleted;
-        FromNode.OnPowerChange.AddListener(PowerChangeEvent);
         ToNode.OnNodeDelete += NodeDeleted;
-    }
-
-    private void Awake()
-    {
-        _renderer = GetComponent<SpriteRenderer>();
-        _originalColor = _renderer.color;
-    }
-
-    private void OnDisable()
-    {
-        FromNode.OnNodeDelete -= NodeDeleted;
-        ToNode.OnNodeDelete -= NodeDeleted;
     }
 
     private void Update()
     {
         if (FromNode != null && ToNode != null)
         {
-            Vector2 midPoint = (FromNode.transform.position + ToNode.transform.position) / 2;
-            Vector2 direction = ToNode.transform.position - FromNode.transform.position;
-            transform.position = midPoint;
-            transform.localScale = new Vector2(direction.magnitude, thickness);
-            transform.up = Vector3.Cross(Vector3.forward, direction);
+            UpdateColor();
+            HandleTransform();
         }
+    }
+
+    private void OnDisable()
+    {
+        if (FromNode is null || ToNode is null)
+            return;
+
+        FromNode.OnNodeDelete -= NodeDeleted;
+        ToNode.OnNodeDelete -= NodeDeleted;
+
+        FromNode = null;
+        ToNode = null;
+    }
+
+    private void UpdateColor()
+    {
+        if (FromNode is null)
+            return;
+
+        if (_isSelected)
+        {
+            _renderer.color = DigitalLogicColorScheme.HighlightColor;
+        }
+        else if (FromNode.CurrentPower == DigitalLogicPowerDefinitions.OnPower)
+        {
+            _renderer.color = DigitalLogicColorScheme.PoweredColor;
+        }
+        else if (FromNode.CurrentPower == DigitalLogicPowerDefinitions.OffPower)
+        {
+            _renderer.color = _originalColor;
+        }
+    }
+
+    private void HandleTransform()
+    {
+        Vector2 midPoint = (FromNode.transform.position + ToNode.transform.position) / 2;
+        Vector2 direction = ToNode.transform.position - FromNode.transform.position;
+        transform.position = midPoint;
+        transform.localScale = new Vector2(direction.magnitude, thickness);
+        transform.up = Vector3.Cross(Vector3.forward, direction);
     }
 
     public void NodeDeleted()
     {
-        Destroy(gameObject);
+        _edgeLifeManager.ReleaseEdge(this);
     }
 
     public bool CanSelect()
@@ -59,24 +92,19 @@ public class WireEdge : MonoBehaviour, ISelectable, IDeletable
 
     public void Select()
     {
-        _renderer.color = DigitalLogicColorScheme.HighlightColor;
+        _isSelected = true;
     }
 
     public void Deselect()
     {
-        _renderer.color = FromNode.CurrentPower == 0 ? _originalColor : DigitalLogicColorScheme.PoweredColor;
+        _isSelected = false;
     }
 
     public void Delete()
     {
         FromNode.RemoveChild(ToNode);
         ToNode.SetParent(null);
-        ToNode.ReceivePowerChange(0);
-        Destroy(gameObject);
-    }
-
-    private void PowerChangeEvent(int power)
-    {
-        _renderer.color = power == 0 ? _originalColor : DigitalLogicColorScheme.PoweredColor;
+        ToNode.SendPowerToWire(0);
+        _edgeLifeManager.ReleaseEdge(this);
     }
 }

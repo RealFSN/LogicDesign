@@ -18,40 +18,64 @@ public class WireNode : MonoBehaviour, ISelectable, IDeletable
         }
     }
 
-    public UnityEvent<int> OnPowerChange;
     public event Action OnNodeDelete;
     public int CurrentPower;
 
-    [SerializeField] private GameObject HighlightObject;
     [SerializeField] private WireNodeType _nodeType;
 
     private WireNode _parentNode;
     private List<WireNode> _childNodes;
     private bool _isSelected;
+    private int _prevPower;
+    private Color _originalColor;
+    private SpriteRenderer _renderer;
+
+    private WireNodeLifeManager _lifeManager;
 
     private void Awake()
     {
+        _lifeManager = FindAnyObjectByType<WireNodeLifeManager>();
         _childNodes = new List<WireNode>();
+        _renderer = GetComponent<SpriteRenderer>();
+        _originalColor = _renderer.color;
     }
 
-    private void Start()
+    public void SendPowerToWire(int power)
     {
-        if (HighlightObject != null)
+        TraverseChildren(node =>
         {
-            HighlightObject.SetActive(false);
+            node.SetPower(power);
+            node.UpdateColor();
+        });
+    }
+
+    private void TraverseChildren(Action<WireNode> foreachChild)
+    {
+        Stack<WireNode> nodeStack = new Stack<WireNode>();
+        nodeStack.Push(this);
+
+        while (nodeStack.Count > 0)
+        {
+            WireNode node = nodeStack.Pop();
+
+            for (int i = 0; i < node._childNodes.Count; i++)
+            {
+                nodeStack.Push(node._childNodes[i]);
+            }
+
+            foreachChild?.Invoke(node);
         }
     }
 
-    public void ReceivePowerChange(int power)
+    private void OnDisable()
     {
+        ResetWireNode();
+    }
+
+    public void SetPower(int power)
+    {
+        _prevPower = CurrentPower;
         CurrentPower = power;
-
-        foreach (var node in _childNodes)
-        {
-            node.ReceivePowerChange(power);
-        }
-
-        OnPowerChange?.Invoke(power);
     }
 
     public void DeleteNode()
@@ -80,19 +104,18 @@ public class WireNode : MonoBehaviour, ISelectable, IDeletable
             if (_parentNode is not null)
                 _parentNode._childNodes.Remove(this);
             OnNodeDelete?.Invoke();
-            Destroy(gameObject);
+            _lifeManager.ReleaseWireNode(this);
         }
-        else if (NodeType == WireNodeType.Input)
+        else if (NodeType == WireNodeType.Input && _parentNode is not null)
         {
             _parentNode._childNodes.Remove(this);
             OnNodeDelete?.Invoke();
-            CurrentPower = 0;
-            OnPowerChange?.Invoke(0);
+            SendPowerToWire(0);
             _parentNode = null;
         }
     }
 
-    public bool CreateConnection(WireNode toNode)
+    public bool TryCreateConnection(WireNode toNode)
     {
         bool canCreateConnection =
             toNode is not null &&
@@ -117,6 +140,22 @@ public class WireNode : MonoBehaviour, ISelectable, IDeletable
         return true;
     }
 
+    private void UpdateColor()
+    {
+        if (_isSelected)
+        {
+            _renderer.color = DigitalLogicColorScheme.HighlightColor;
+        }
+        else if (CurrentPower == DigitalLogicPowerDefinitions.OnPower)
+        {
+            _renderer.color = DigitalLogicColorScheme.PoweredColor;
+        }
+        else if (CurrentPower == DigitalLogicPowerDefinitions.OffPower)
+        {
+            _renderer.color = _originalColor;
+        }
+    }
+
     public void AddChild(WireNode node)
     {
         _childNodes.Add(node);
@@ -130,6 +169,14 @@ public class WireNode : MonoBehaviour, ISelectable, IDeletable
     public void SetParent(WireNode newParent)
     {
         _parentNode = newParent;
+
+        if (_parentNode is not null)
+            SetPower(_parentNode.CurrentPower);
+    }
+
+    public WireNode GetParent()
+    {
+        return _parentNode;
     }
 
     public bool HasParent()
@@ -150,17 +197,25 @@ public class WireNode : MonoBehaviour, ISelectable, IDeletable
     public void Select()
     {
         _isSelected = true;
-        HighlightObject.SetActive(true);
+        UpdateColor();
     }
 
     public void Deselect()
     {
         _isSelected = false;
-        HighlightObject.SetActive(false);
+        UpdateColor();
     }
 
     public void Delete()
     {
         CascadingDelete();
+    }
+
+    public void ResetWireNode()
+    {
+        _childNodes.Clear();
+        _parentNode = null;
+        CurrentPower = DigitalLogicPowerDefinitions.OffPower;
+        _prevPower = 0;
     }
 }

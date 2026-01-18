@@ -18,4 +18,21 @@ public static class DigitalLogicColorScheme
             return new Color32(0x0E, 0xE5, 0x00, 0xFF);
         }
     }
+
+    public static Color UnpoweredColor
+    {
+        get
+        {
+            return Color.white;
+        }
+    }
+
+    public static Color UndefinedPowerColor
+    {
+        get
+        {
+            // #AD2828
+            return new Color32(0xAD, 0x28, 0x28, 0xFF);
+        }
+    }
 }

@@ -75,8 +75,6 @@ public class SelectionManager : MonoBehaviour
     {
         RaycastHit2D hitInfo = _mouseInteractions.GetFirstMouseCollision();
 
-        Debug.Log("Multi Select");
-
         if (hitInfo && hitInfo.collider.gameObject.TryGetComponent(out ISelectable selectedItem))
         {
             if (SelectedItems.Contains(selectedItem))

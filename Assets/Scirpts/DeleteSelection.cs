@@ -18,12 +18,11 @@ public class DeleteSelection
     {
         var selectedItems = _selectionManager.SelectedItems;
 
-        List<IDeletable> deletableSelectedItems = selectedItems
+        selectedItems
             .Where(s => s is not null && s is IDeletable)
             .Select(s => (IDeletable)s)
-            .ToList();
-
-        deletableSelectedItems.ForEach(deletable => deletable.Delete());
+            .ToList()
+            .ForEach(deletable => deletable.Delete());
 
         _selectionManager.DeselectAllItems();
     }

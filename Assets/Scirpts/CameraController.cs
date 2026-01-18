@@ -8,6 +8,7 @@ public class CameraController : MonoBehaviour
     public float SpeedAccelerationTime = 0.2f;
     public float ZoomSpeed = 2f;
     public float MinZoomLevel = 3f;
+    public float MaxZoomLevel = 20f;
     public float ZoomAccelerationTime = 0.2f;
 
     private float _targetZoomLevel;
@@ -42,7 +43,7 @@ public class CameraController : MonoBehaviour
         _targetPosition += (Vector3)movementInput * Speed * Time.deltaTime;
         _targetZoomLevel += scrollInput * ZoomSpeed * Time.deltaTime;
 
-        _targetZoomLevel = Mathf.Max(_targetZoomLevel, MinZoomLevel);
+        _targetZoomLevel = Mathf.Clamp(_targetZoomLevel, MinZoomLevel, MaxZoomLevel);
 
         Vector3 currentCameraSpeed = new Vector3();
         float currentZoomSpeed = 0;
