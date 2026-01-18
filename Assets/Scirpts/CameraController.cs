@@ -8,10 +8,11 @@ public class CameraController : MonoBehaviour
     public float SpeedAccelerationTime = 0.2f;
     public float ZoomSpeed = 2f;
     public float MinZoomLevel = 3f;
+    public float MaxZoomLevel = 20f;
     public float ZoomAccelerationTime = 0.2f;
 
-    private float targetZoomLevel;
-    private Vector3 targetPosition;
+    private float _targetZoomLevel;
+    private Vector3 _targetPosition;
 
     private Controls _controls;
     private Camera _camera;
@@ -20,8 +21,8 @@ public class CameraController : MonoBehaviour
     {
         _controls = new Controls();
         _camera = GetComponent<Camera>();
-        targetZoomLevel = _camera.orthographicSize;
-        targetPosition = transform.position;
+        _targetZoomLevel = _camera.orthographicSize;
+        _targetPosition = transform.position;
     }
 
     private void OnEnable()
@@ -39,23 +40,23 @@ public class CameraController : MonoBehaviour
         var movementInput = _controls.Inputs.CameraMovement.ReadValue<Vector2>();
         var scrollInput = _controls.Inputs.Zoom.ReadValue<float>();
 
-        targetPosition += (Vector3)movementInput * Speed * Time.deltaTime;
-        targetZoomLevel += scrollInput * ZoomSpeed * Time.deltaTime;
+        _targetPosition += (Vector3)movementInput * Speed * Time.deltaTime;
+        _targetZoomLevel += scrollInput * ZoomSpeed * Time.deltaTime;
 
-        targetZoomLevel = Mathf.Max(targetZoomLevel, MinZoomLevel);
+        _targetZoomLevel = Mathf.Clamp(_targetZoomLevel, MinZoomLevel, MaxZoomLevel);
 
         Vector3 currentCameraSpeed = new Vector3();
         float currentZoomSpeed = 0;
 
         transform.position = Vector3.SmoothDamp(
             transform.position,
-            targetPosition,
+            _targetPosition,
             ref currentCameraSpeed,
             SpeedAccelerationTime);
 
         _camera.orthographicSize = Mathf.SmoothDamp(
             _camera.orthographicSize,
-            targetZoomLevel,
+            _targetZoomLevel,
             ref currentZoomSpeed,
             ZoomAccelerationTime);
     }

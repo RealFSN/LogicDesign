@@ -16,11 +16,8 @@ public class LayeringSystem : MonoBehaviour
 
     private void Update()
     {
-        // makes sure that the order variable is never negative.
-        Order = Mathf.Max(Order, 0);
-
         Vector3 pos = transform.position;
-        pos.z = Order;
+        pos.z = Mathf.Abs(Order);
         transform.position = pos;
     }
 }

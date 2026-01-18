@@ -6,21 +6,39 @@
             "id": "76194ae4-0256-4ba1-8305-af15cd265ed7",
             "actions": [
                 {
-                    "name": "RightClick",
+                    "name": "Connect",
                     "type": "Button",
                     "id": "a9e2a274-a054-477a-bce4-c5c6881007dd",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
                 },
                 {
-                    "name": "LeftClick",
+                    "name": "Select",
                     "type": "Button",
-                    "id": "e19ea9fd-563b-459e-8b12-bd439a7f35e4",
-                    "expectedControlType": "Button",
+                    "id": "6eb4dd03-58ac-47d6-a425-0a31b3db76b6",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "Tap",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "MultipleSelect",
+                    "type": "Button",
+                    "id": "ce468f11-6f11-4956-9dc7-46f9db549eb4",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Move",
+                    "type": "Button",
+                    "id": "e19ea9fd-563b-459e-8b12-bd439a7f35e4",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "KeepHolding(duration=0)",
                     "initialStateCheck": false
                 },
                 {
@@ -49,6 +67,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "Interact",
+                    "type": "Button",
+                    "id": "d10cd0a4-81a4-4746-9ab6-06f5c4e08b77",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "Press",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Delete",
+                    "type": "Button",
+                    "id": "b7ffad1d-2a80-40d0-99e0-2da44a0da0e2",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -59,7 +95,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard & Mouse",
-                    "action": "RightClick",
+                    "action": "Connect",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -70,7 +106,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard & Mouse",
-                    "action": "LeftClick",
+                    "action": "Move",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -130,37 +166,15 @@
                     "isPartOfComposite": true
                 },
                 {
-                    "name": "ScrollWheel",
-                    "id": "e26db49b-31c1-4a84-b8e1-960c5cf350df",
-                    "path": "1DAxis",
+                    "name": "",
+                    "id": "66b765e4-92fb-4c80-b835-96ca6e1fd93b",
+                    "path": "<Mouse>/scroll/y",
                     "interactions": "",
-                    "processors": "",
+                    "processors": "Invert",
                     "groups": "",
                     "action": "Zoom",
-                    "isComposite": true,
+                    "isComposite": false,
                     "isPartOfComposite": false
-                },
-                {
-                    "name": "negative",
-                    "id": "9c8d6dfb-2817-4f2a-be80-ad7a71c1256a",
-                    "path": "<Mouse>/scroll/up",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard & Mouse",
-                    "action": "Zoom",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "positive",
-                    "id": "9f78867a-7316-4245-b4d6-80fa03721b40",
-                    "path": "<Mouse>/scroll/down",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard & Mouse",
-                    "action": "Zoom",
-                    "isComposite": false,
-                    "isPartOfComposite": true
                 },
                 {
                     "name": "",
@@ -170,6 +184,72 @@
                     "processors": "",
                     "groups": "Keyboard & Mouse",
                     "action": "MousePosition",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "790aa6be-24e3-4179-a522-714eec6514ef",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard & Mouse",
+                    "action": "Select",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "Button With One Modifier",
+                    "id": "18d6ec75-f2f8-4680-9d77-ea34d6e9e6c7",
+                    "path": "ButtonWithOneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MultipleSelect",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "Modifier",
+                    "id": "092239ef-2296-4ea7-9e42-fd67cab0b387",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard & Mouse",
+                    "action": "MultipleSelect",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Button",
+                    "id": "2835fab0-381e-4cee-83ac-de06e7b93db1",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard & Mouse",
+                    "action": "MultipleSelect",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "a12ea5a5-71e4-4564-bdd2-34fbb938c8ce",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d3dd93f0-e4da-4fdc-8344-d533f37a3b4c",
+                    "path": "<Keyboard>/delete",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Delete",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
